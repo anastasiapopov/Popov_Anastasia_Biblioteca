@@ -105,43 +105,35 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
             return NotFound();
         }
         PopulateChoices(book.GenreID, book.AuthorID);
-        return View(book);
+        return View(new BookEditViewModel
+        {
+            ID = book.ID, Title = book.Title, Price = book.Price,
+            AuthorID = book.AuthorID, GenreID = book.GenreID
+        });
     }
 
     // POST: BOOKS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("ID,Title,AuthorID,Year,Description,Price,GenreID")] Book book)
+    public async Task<IActionResult> Edit(int id, BookEditViewModel model)
     {
-        if (id != book.ID)
-        {
+        if (id != model.ID)
             return NotFound();
-        }
-
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            try
-            {
-                _context.Update(book);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!BookExists(book.ID))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
+            PopulateChoices(model.GenreID, model.AuthorID);
+            return View(model);
         }
-        PopulateChoices(book.GenreID, book.AuthorID);
-        return View(book);
+        var book = await _context.Book.FindAsync(id);
+        if (book is null)
+            return NotFound();
+
+        book.Title = model.Title;
+        book.Price = model.Price;
+        book.AuthorID = model.AuthorID;
+        book.GenreID = model.GenreID;
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
     }
 
     // GET: BOOKS/Delete/5
@@ -176,11 +168,6 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
 
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
-    }
-
-    private bool BookExists(int? id)
-    {
-        return _context.Book.Any(e => e.ID == id);
     }
 
     private void PopulateChoices(int? genreId = null, int? authorId = null)
