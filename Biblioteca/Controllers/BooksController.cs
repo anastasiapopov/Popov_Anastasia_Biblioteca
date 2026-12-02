@@ -11,18 +11,46 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
     private readonly LibraryContext _context = context;
 
     // GET: BOOKS
-    public async Task<IActionResult> Index(string? loading)
+    public async Task<IActionResult> Index(string? sortOrder, string? searchString, string? loading)
     {
-        if (!environment.IsDevelopment() && loading is not null)
+        if (loading is not null)
+            return await LoadingExperiment(loading);
+
+        ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
+        ViewData["PriceSortParm"] = sortOrder is null or "price_desc" ? "price" : "price_desc";
+        ViewData["CurrentSort"] = sortOrder;
+        ViewData["CurrentFilter"] = searchString;
+
+        var books = _context.Book.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(searchString))
+            books = books.Where(book => book.Title.Contains(searchString));
+
+        var sorted = sortOrder switch
+        {
+            "title" => books.OrderBy(book => book.Title),
+            "title_desc" => books.OrderByDescending(book => book.Title),
+            "price" => books.OrderBy(book => book.Price),
+            _ => books.OrderByDescending(book => book.Price)
+        };
+
+        var rows = sorted.ThenBy(book => book.ID).Select(book => new BookListItem(book.ID, book.Title,
+            book.Author == null ? "" : book.Author.FirstName + " " + book.Author.LastName,
+            book.Genre == null ? "" : book.Genre.Name, book.Price, book.Orders.Count));
+        return View(await rows.ToListAsync());
+    }
+
+    private async Task<IActionResult> LoadingExperiment(string loading)
+    {
+        if (!environment.IsDevelopment())
             return NotFound();
-        var variant = loading?.ToUpperInvariant() ?? "D";
+        var variant = loading.ToUpperInvariant();
         if (variant is not ("A" or "B" or "C" or "D"))
             return BadRequest();
         logger.LogInformation("Loading experiment {Variant} started", variant);
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var rows = await LoadRows(variant);
         logger.LogInformation("Loading experiment {Variant} finished: {Ms} ms", variant, sw.ElapsedMilliseconds);
-        return View(rows);
+        return View("LoadingExperiment", rows);
     }
 
     private async Task<List<BookRow>> LoadRows(string variant)

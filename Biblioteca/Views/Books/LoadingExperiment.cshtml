@@ -1,0 +1,13 @@
+@model IEnumerable<BookRow>
+@{ ViewData["Title"] = "Catalog"; }
+<h1>Catalog</h1>
+<p><a asp-action="Create">Carte nouă</a></p>
+<table class="table">
+    <thead><tr><th>Titlu</th><th>Autor</th><th>Comenzi</th></tr></thead>
+    <tbody>
+    @foreach (var book in Model)
+    {
+        <tr><td>@book.Title</td><td>@book.Author</td><td>@book.Orders</td></tr>
+    }
+    </tbody>
+</table>

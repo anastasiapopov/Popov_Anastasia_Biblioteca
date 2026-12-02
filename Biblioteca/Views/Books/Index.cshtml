@@ -1,13 +1,32 @@
-@model IEnumerable<BookRow>
-@{ ViewData["Title"] = "Catalog"; }
+@model IEnumerable<BookListItem>
+@{
+    ViewData["Title"] = "Catalog";
+    var search = ViewData["CurrentFilter"] as string;
+}
 <h1>Catalog</h1>
 <p><a asp-action="Create">Carte nouă</a></p>
+<form asp-action="Index" method="get" class="mb-3">
+    <label for="searchString">Caută după titlu</label>
+    <input id="searchString" name="searchString" value="@search" />
+    <input type="hidden" name="sortOrder" value="@ViewData["CurrentSort"]" />
+    <button class="btn btn-primary btn-sm" type="submit">Caută</button>
+    <a asp-action="Index">Toată lista</a>
+</form>
 <table class="table">
-    <thead><tr><th>Titlu</th><th>Autor</th><th>Comenzi</th></tr></thead>
+    <thead><tr>
+        <th><a asp-action="Index" asp-route-sortOrder="@ViewData["TitleSortParm"]" asp-route-searchString="@search">Titlu</a></th>
+        <th>Autor</th><th>Gen</th>
+        <th><a asp-action="Index" asp-route-sortOrder="@ViewData["PriceSortParm"]" asp-route-searchString="@search">Preț</a></th>
+        <th>Comenzi</th><th>Acțiuni</th>
+    </tr></thead>
     <tbody>
     @foreach (var book in Model)
     {
-        <tr><td>@book.Title</td><td>@book.Author</td><td>@book.Orders</td></tr>
+        <tr><td>@book.Title</td><td>@book.Author</td><td>@book.Genre</td><td>@book.Price.ToString("0.00")</td><td>@book.Orders</td><td>
+            <a asp-action="Edit" asp-route-id="@book.ID">Editează</a> |
+            <a asp-action="Details" asp-route-id="@book.ID">Detalii</a> |
+            <a asp-action="Delete" asp-route-id="@book.ID">Șterge</a>
+        </td></tr>
     }
     </tbody>
 </table>
