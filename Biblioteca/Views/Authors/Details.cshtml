@@ -1,0 +1,7 @@
+@model Author
+@{ ViewData["Title"] = "Detalii"; }
+<h1>Detalii</h1>
+<dl>
+    <dt>Nume complet</dt><dd>@Model.FullName</dd>
+</dl>
+<a asp-action="Index">Înapoi la listă</a>

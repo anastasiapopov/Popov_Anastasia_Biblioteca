@@ -1,0 +1,17 @@
+@model IEnumerable<Author>
+@{ ViewData["Title"] = "Autori"; }
+<h1>Autori</h1>
+<p><a asp-action="Create">Adaugă</a></p>
+<table class="table">
+    <thead><tr><th>Nume complet</th><th>Acțiuni</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr><td>@item.FullName</td><td>
+            <a asp-action="Details" asp-route-id="@item.ID">Detalii</a> |
+            <a asp-action="Edit" asp-route-id="@item.ID">Editează</a> |
+            <a asp-action="Delete" asp-route-id="@item.ID">Șterge</a>
+        </td></tr>
+    }
+    </tbody>
+</table>

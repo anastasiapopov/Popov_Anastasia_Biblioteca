@@ -1,0 +1,22 @@
+@model Author
+@{ ViewData["Title"] = "Editează"; }
+<h1>Editează</h1>
+<form asp-action="Edit" asp-route-id="@Model.ID" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="ID" />
+    <div class="mb-3">
+        <label asp-for="FirstName" class="form-label">Prenume</label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="LastName" class="form-label">Nume</label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Salvează</button>
+    <a asp-action="Index">Înapoi la listă</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

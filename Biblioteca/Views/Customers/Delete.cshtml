@@ -1,0 +1,12 @@
+@model Customer
+@{ ViewData["Title"] = "Șterge"; }
+<h1>Șterge</h1>
+<dl>
+    <dt>Nume</dt><dd>@Model.Name</dd>
+    <dt>Adresă</dt><dd>@Model.Adress</dd>
+    <dt>Data nașterii</dt><dd>@Model.BirthDate.ToString("yyyy-MM-dd")</dd>
+</dl>
+<form asp-action="Delete" asp-route-id="@Model.CustomerID" method="post">
+    <button type="submit" class="btn btn-danger">Confirmă ștergerea</button>
+    <a asp-action="Index">Înapoi la listă</a>
+</form>

@@ -1,0 +1,26 @@
+@model Customer
+@{ ViewData["Title"] = "Adaugă"; }
+<h1>Adaugă</h1>
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Nume</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Adress" class="form-label">Adresă</label>
+        <input asp-for="Adress" class="form-control" />
+        <span asp-validation-for="Adress" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="BirthDate" class="form-label">Data nașterii</label>
+        <input asp-for="BirthDate" type="date" class="form-control" />
+        <span asp-validation-for="BirthDate" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Salvează</button>
+    <a asp-action="Index">Înapoi la listă</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

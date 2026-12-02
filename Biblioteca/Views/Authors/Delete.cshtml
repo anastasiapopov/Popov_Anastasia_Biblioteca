@@ -1,0 +1,10 @@
+@model Author
+@{ ViewData["Title"] = "Șterge"; }
+<h1>Șterge</h1>
+<dl>
+    <dt>Nume complet</dt><dd>@Model.FullName</dd>
+</dl>
+<form asp-action="Delete" asp-route-id="@Model.ID" method="post">
+    <button type="submit" class="btn btn-danger">Confirmă ștergerea</button>
+    <a asp-action="Index">Înapoi la listă</a>
+</form>
