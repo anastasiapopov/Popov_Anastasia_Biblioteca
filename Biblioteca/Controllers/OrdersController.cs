@@ -17,7 +17,8 @@ public class OrdersController(LibraryContext db) : Controller
         if (customerId is int selected)
             orders = orders.Where(order => order.CustomerID == selected);
         ViewData["Customers"] = await Customers(customerId);
-        return View(await Rows(orders).OrderByDescending(order => order.Date).ThenByDescending(order => order.ID).ToListAsync());
+        return View(await Rows(orders.OrderByDescending(order => order.OrderDate)
+            .ThenByDescending(order => order.OrderID)).ToListAsync());
     }
 
     public async Task<IActionResult> Details(int id)

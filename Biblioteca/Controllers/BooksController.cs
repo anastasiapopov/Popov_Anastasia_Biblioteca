@@ -12,7 +12,7 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
 
     // GET: BOOKS
     public async Task<IActionResult> Index(string? sortOrder, string? searchString, string? currentFilter,
-        int? pageNumber, string? loading)
+        int? pageNumber, int? authorId, string? loading)
     {
         if (loading is not null)
             return await LoadingExperiment(loading);
@@ -27,10 +27,14 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
         ViewData["AuthorSortParm"] = sortOrder == "author" ? "author_desc" : "author";
         ViewData["CurrentSort"] = sortOrder;
         ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentAuthor"] = authorId;
+        ViewData["Authors"] = await AuthorChoices(authorId);
 
         var books = _context.Book.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(searchString))
             books = books.Where(book => book.Title.Contains(searchString));
+        if (authorId is int selectedAuthor)
+            books = books.Where(book => book.AuthorID == selectedAuthor);
 
         var sorted = sortOrder switch
         {
@@ -220,4 +224,8 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
         ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(author => author.LastName).ThenBy(author => author.FirstName),
             nameof(Author.ID), nameof(Author.FullName), authorId);
     }
+
+    private async Task<SelectList> AuthorChoices(int? authorId) => new(
+        await _context.Author.AsNoTracking().OrderBy(author => author.LastName).ThenBy(author => author.FirstName).ToListAsync(),
+        nameof(Author.ID), nameof(Author.FullName), authorId);
 }
