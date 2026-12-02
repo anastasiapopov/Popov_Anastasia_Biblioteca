@@ -1,4 +1,4 @@
-@model IEnumerable<BookListItem>
+@model PaginatedList<BookListItem>
 @{
     ViewData["Title"] = "Catalog";
     var search = ViewData["CurrentFilter"] as string;
@@ -14,9 +14,9 @@
 </form>
 <table class="table">
     <thead><tr>
-        <th><a asp-action="Index" asp-route-sortOrder="@ViewData["TitleSortParm"]" asp-route-searchString="@search">Titlu</a></th>
+        <th><a asp-action="Index" asp-route-sortOrder="@ViewData["TitleSortParm"]" asp-route-currentFilter="@search">Titlu</a></th>
         <th>Autor</th><th>Gen</th>
-        <th><a asp-action="Index" asp-route-sortOrder="@ViewData["PriceSortParm"]" asp-route-searchString="@search">Preț</a></th>
+        <th><a asp-action="Index" asp-route-sortOrder="@ViewData["PriceSortParm"]" asp-route-currentFilter="@search">Preț</a></th>
         <th>Comenzi</th><th>Acțiuni</th>
     </tr></thead>
     <tbody>
@@ -30,3 +30,21 @@
     }
     </tbody>
 </table>
+@if (Model.TotalPages == 0)
+{
+    <p>Nicio carte nu corespunde căutării.</p>
+}
+else
+{
+    if (Model.HasPreviousPage)
+    {
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]"
+           asp-route-currentFilter="@search" asp-route-pageNumber="@(Model.PageIndex - 1)">Înapoi</a>
+    }
+    if (Model.HasNextPage)
+    {
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]"
+           asp-route-currentFilter="@search" asp-route-pageNumber="@(Model.PageIndex + 1)">Înainte</a>
+    }
+    <span class="ms-2">Pagina @Model.PageIndex din @Model.TotalPages</span>
+}

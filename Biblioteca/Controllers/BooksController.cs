@@ -11,10 +11,16 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
     private readonly LibraryContext _context = context;
 
     // GET: BOOKS
-    public async Task<IActionResult> Index(string? sortOrder, string? searchString, string? loading)
+    public async Task<IActionResult> Index(string? sortOrder, string? searchString, string? currentFilter,
+        int? pageNumber, string? loading)
     {
         if (loading is not null)
             return await LoadingExperiment(loading);
+
+        if (searchString is not null)
+            pageNumber = 1;
+        else
+            searchString = currentFilter;
 
         ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
         ViewData["PriceSortParm"] = sortOrder is null or "price_desc" ? "price" : "price_desc";
@@ -36,7 +42,8 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
         var rows = sorted.ThenBy(book => book.ID).Select(book => new BookListItem(book.ID, book.Title,
             book.Author == null ? "" : book.Author.FirstName + " " + book.Author.LastName,
             book.Genre == null ? "" : book.Genre.Name, book.Price, book.Orders.Count));
-        return View(await rows.ToListAsync());
+        const int pageSize = 9;
+        return View(await PaginatedList<BookListItem>.CreateAsync(rows, pageNumber ?? 1, pageSize));
     }
 
     private async Task<IActionResult> LoadingExperiment(string loading)
