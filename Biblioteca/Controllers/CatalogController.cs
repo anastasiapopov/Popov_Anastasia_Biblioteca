@@ -15,4 +15,17 @@ public class CatalogController : Controller
     ];
 
     public IActionResult Index() => View(_books);
+
+    public IActionResult Details(int id)
+    {
+        var book = _books.FirstOrDefault(b => b.ID == id);
+        return book is null ? NotFound() : View("Details", book);
+    }
+
+    [HttpGet("carti/{id:int}")]
+    public IActionResult DetailsByRoute(int id) => Details(id);
+
+    [HttpGet("carti/autor/{name}")]
+    public IActionResult ByAuthor(string name) =>
+        View("Index", _books.Where(b => b.Author.Contains(name, StringComparison.OrdinalIgnoreCase)));
 }
