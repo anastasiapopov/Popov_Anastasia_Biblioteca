@@ -24,6 +24,7 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
 
         ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
         ViewData["PriceSortParm"] = sortOrder is null or "price_desc" ? "price" : "price_desc";
+        ViewData["AuthorSortParm"] = sortOrder == "author" ? "author_desc" : "author";
         ViewData["CurrentSort"] = sortOrder;
         ViewData["CurrentFilter"] = searchString;
 
@@ -36,6 +37,10 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
             "title" => books.OrderBy(book => book.Title),
             "title_desc" => books.OrderByDescending(book => book.Title),
             "price" => books.OrderBy(book => book.Price),
+            "author" => books.OrderBy(book => book.Author == null ? "" : book.Author.LastName)
+                .ThenBy(book => book.Author == null ? "" : book.Author.FirstName),
+            "author_desc" => books.OrderByDescending(book => book.Author == null ? "" : book.Author.LastName)
+                .ThenByDescending(book => book.Author == null ? "" : book.Author.FirstName),
             _ => books.OrderByDescending(book => book.Price)
         };
 

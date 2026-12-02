@@ -1,7 +1,19 @@
-@model Author
+@model AuthorDetails
 @{ ViewData["Title"] = "Detalii"; }
-<h1>Detalii</h1>
+<h1>@Model.FullName</h1>
 <dl>
-    <dt>Nume complet</dt><dd>@Model.FullName</dd>
+    <dt>Total comenzi</dt><dd>@Model.TotalOrders</dd>
+    <dt>Preț mediu</dt><dd>@(Model.AveragePrice is decimal average ? $"{average:0.00} lei" : "—")</dd>
 </dl>
+<h2>Cărți</h2>
+<table class="table">
+    <thead><tr><th>Titlu</th><th>Gen</th><th>Preț</th><th>Comenzi</th></tr></thead>
+    <tbody>
+    @foreach (var book in Model.Books)
+    {
+        <tr><td><a asp-controller="Books" asp-action="Details" asp-route-id="@book.ID">@book.Title</a></td>
+            <td>@book.Genre</td><td>@book.Price.ToString("0.00")</td><td>@book.Orders</td></tr>
+    }
+    </tbody>
+</table>
 <a asp-action="Index">Înapoi la listă</a>

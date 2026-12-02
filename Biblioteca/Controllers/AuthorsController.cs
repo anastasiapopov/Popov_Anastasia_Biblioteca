@@ -12,7 +12,15 @@ public class AuthorsController(LibraryContext db) : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var item = await db.Author.FindAsync(id);
+        var item = await db.Author.AsNoTracking().Where(author => author.ID == id)
+            .Select(author => new AuthorDetails(
+                author.FirstName + " " + author.LastName,
+                author.Books.OrderBy(book => book.Title).ThenBy(book => book.ID)
+                    .Select(book => new AuthorBook(book.ID, book.Title,
+                        book.Genre == null ? "" : book.Genre.Name, book.Price, book.Orders.Count)).ToList(),
+                author.Books.SelectMany(book => book.Orders).Count(),
+                author.Books.Average(book => (decimal?)book.Price)))
+            .SingleOrDefaultAsync();
         return item is null ? NotFound() : View(item);
     }
 
