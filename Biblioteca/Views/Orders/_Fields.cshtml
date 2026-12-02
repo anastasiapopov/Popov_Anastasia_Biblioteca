@@ -1,0 +1,17 @@
+@model OrderForm
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="CustomerID" class="form-label">Cititor</label>
+    <select asp-for="CustomerID" asp-items="ViewBag.Customers" class="form-select"><option value="">Alege un cititor</option></select>
+    <span asp-validation-for="CustomerID" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="BookID" class="form-label">Carte</label>
+    <select asp-for="BookID" asp-items="ViewBag.Books" class="form-select"><option value="">Alege o carte</option></select>
+    <span asp-validation-for="BookID" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="OrderDate" class="form-label">Data</label>
+    <input asp-for="OrderDate" class="form-control" />
+    <span asp-validation-for="OrderDate" class="text-danger"></span>
+</div>

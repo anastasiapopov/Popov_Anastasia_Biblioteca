@@ -1,0 +1,9 @@
+@model OrderRow
+@{ ViewData["Title"] = "Detaliile comenzii"; }
+<h1>Detaliile comenzii</h1>
+<dl>
+    <dt>Cititor</dt><dd>@Model.Customer</dd>
+    <dt>Carte</dt><dd>@Model.Book</dd>
+    <dt>Data</dt><dd>@Model.Date.ToString("yyyy-MM-dd")</dd>
+</dl>
+<a asp-action="Index">Înapoi la listă</a>

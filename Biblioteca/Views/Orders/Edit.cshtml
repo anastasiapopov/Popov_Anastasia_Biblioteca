@@ -1,0 +1,10 @@
+@model OrderForm
+@{ ViewData["Title"] = "Editează comanda"; }
+<h1>Editează comanda</h1>
+<form asp-action="Edit" asp-route-id="@Model.OrderID" method="post">
+    <input asp-for="OrderID" type="hidden" />
+    <partial name="_Fields" model="Model" />
+    <button class="btn btn-primary" type="submit">Salvează</button>
+    <a asp-action="Index">Înapoi la listă</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

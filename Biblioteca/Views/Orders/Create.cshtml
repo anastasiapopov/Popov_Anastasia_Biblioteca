@@ -1,0 +1,9 @@
+@model OrderForm
+@{ ViewData["Title"] = "Comandă nouă"; }
+<h1>Comandă nouă</h1>
+<form asp-action="Create" method="post">
+    <partial name="_Fields" model="Model" />
+    <button class="btn btn-primary" type="submit">Salvează</button>
+    <a asp-action="Index">Înapoi la listă</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,8 @@
+@model OrderRow
+@{ ViewData["Title"] = "Șterge comanda"; }
+<h1>Șterge comanda</h1>
+<p>@Model.Customer · @Model.Book · @Model.Date.ToString("yyyy-MM-dd")</p>
+<form asp-action="Delete" asp-route-id="@Model.ID" method="post">
+    <button class="btn btn-danger" type="submit">Confirmă ștergerea</button>
+    <a asp-action="Index">Înapoi la listă</a>
+</form>
