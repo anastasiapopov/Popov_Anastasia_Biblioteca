@@ -6,19 +6,46 @@ using Biblioteca.Models;
 
 namespace Biblioteca.Controllers;
 
-public class BooksController : Controller
+public class BooksController(LibraryContext context, ILogger<BooksController> logger, IWebHostEnvironment environment) : Controller
 {
-    private readonly LibraryContext _context;
-
-    public BooksController(LibraryContext context)
-    {
-        _context = context;
-    }
+    private readonly LibraryContext _context = context;
 
     // GET: BOOKS
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? loading)
     {
-        return View(await _context.Book.Include(book => book.Genre).ToListAsync());
+        if (!environment.IsDevelopment() && loading is not null)
+            return NotFound();
+        var variant = loading?.ToUpperInvariant() ?? "D";
+        if (variant is not ("A" or "B" or "C" or "D"))
+            return BadRequest();
+        logger.LogInformation("Loading experiment {Variant} started", variant);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var rows = await LoadRows(variant);
+        logger.LogInformation("Loading experiment {Variant} finished: {Ms} ms", variant, sw.ElapsedMilliseconds);
+        return View(rows);
+    }
+
+    private async Task<List<BookRow>> LoadRows(string variant)
+    {
+        var query = _context.Book.OrderBy(book => book.ID);
+        if (variant == "D")
+            return await query.AsNoTracking().Select(book => new BookRow(book.Title,
+                book.Author == null ? "(gol)" : book.Author.FirstName + " " + book.Author.LastName,
+                book.Orders.Count)).ToListAsync();
+
+        var books = variant == "B"
+            ? await query.Include(book => book.Author).Include(book => book.Orders).ToListAsync()
+            : await query.ToListAsync();
+
+        if (variant == "C")
+            foreach (var book in books)
+            {
+                await _context.Entry(book).Reference(item => item.Author).LoadAsync();
+                await _context.Entry(book).Collection(item => item.Orders).LoadAsync();
+            }
+
+        return books.Select(book => new BookRow(book.Title,
+            book.Author?.LastName ?? "(gol)", book.Orders.Count)).ToList();
     }
 
     // GET: BOOKS/Details/5
@@ -30,7 +57,7 @@ public class BooksController : Controller
         }
 
         var book = await _context.Book
-            .Include(book => book.Genre)
+            .Include(book => book.Genre).Include(book => book.Author)
             .FirstOrDefaultAsync(m => m.ID == id);
         if (book == null)
         {
@@ -43,7 +70,7 @@ public class BooksController : Controller
     // GET: BOOKS/Create
     public IActionResult Create()
     {
-        PopulateGenres();
+        PopulateChoices();
         return View();
     }
 
@@ -52,7 +79,7 @@ public class BooksController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Title,Author,Price,GenreID")] Book book)
+    public async Task<IActionResult> Create([Bind("Title,AuthorID,Year,Description,Price,GenreID")] Book book)
     {
         if (ModelState.IsValid)
         {
@@ -60,7 +87,7 @@ public class BooksController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
-        PopulateGenres(book.GenreID);
+        PopulateChoices(book.GenreID, book.AuthorID);
         return View(book);
     }
 
@@ -77,7 +104,7 @@ public class BooksController : Controller
         {
             return NotFound();
         }
-        PopulateGenres(book.GenreID);
+        PopulateChoices(book.GenreID, book.AuthorID);
         return View(book);
     }
 
@@ -86,7 +113,7 @@ public class BooksController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("ID,Title,Author,Price,GenreID")] Book book)
+    public async Task<IActionResult> Edit(int? id, [Bind("ID,Title,AuthorID,Year,Description,Price,GenreID")] Book book)
     {
         if (id != book.ID)
         {
@@ -113,7 +140,7 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
-        PopulateGenres(book.GenreID);
+        PopulateChoices(book.GenreID, book.AuthorID);
         return View(book);
     }
 
@@ -126,7 +153,7 @@ public class BooksController : Controller
         }
 
         var book = await _context.Book
-            .Include(book => book.Genre)
+            .Include(book => book.Genre).Include(book => book.Author)
             .FirstOrDefaultAsync(m => m.ID == id);
         if (book == null)
         {
@@ -156,9 +183,11 @@ public class BooksController : Controller
         return _context.Book.Any(e => e.ID == id);
     }
 
-    private void PopulateGenres(int? selectedId = null)
+    private void PopulateChoices(int? genreId = null, int? authorId = null)
     {
         ViewData["GenreID"] = new SelectList(_context.Genre.OrderBy(genre => genre.Name),
-            nameof(Genre.ID), nameof(Genre.Name), selectedId);
+            nameof(Genre.ID), nameof(Genre.Name), genreId);
+        ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(author => author.LastName).ThenBy(author => author.FirstName),
+            nameof(Author.ID), nameof(Author.FullName), authorId);
     }
 }
