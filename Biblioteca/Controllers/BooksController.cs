@@ -92,7 +92,10 @@ public class BooksController(LibraryContext context, ILogger<BooksController> lo
         }
 
         var book = await _context.Book
-            .Include(book => book.Genre).Include(book => book.Author)
+            .Include(book => book.Genre)
+            .Include(book => book.Author)
+            .Include(book => book.Orders).ThenInclude(order => order.Customer)
+            .AsNoTracking()
             .FirstOrDefaultAsync(m => m.ID == id);
         if (book == null)
         {

@@ -22,6 +22,25 @@
         <dd class="col-sm-10">@Model.Description</dd>
         <dt class="col-sm-2">Recomandată</dt>
         <dd class="col-sm-10">@(Model.IsFeatured ? "Da" : "Nu")</dd>
+        <dt class="col-sm-2">Comenzi</dt>
+        <dd class="col-sm-10">
+            @if (Model.Orders.Count == 0)
+            {
+                <p>Nicio comandă pentru această carte.</p>
+            }
+            else
+            {
+                <table class="table table-sm">
+                    <thead><tr><th>Cititor</th><th>Data</th></tr></thead>
+                    <tbody>
+                    @foreach (var order in Model.Orders.OrderByDescending(order => order.OrderDate))
+                    {
+                        <tr><td>@order.Customer.Name</td><td>@order.OrderDate.ToString("yyyy-MM-dd")</td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </dd>
     </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Author)
