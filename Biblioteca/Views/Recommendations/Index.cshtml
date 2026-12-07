@@ -1,0 +1,22 @@
+@model IReadOnlyList<Biblioteca.Services.RecommendationResult>
+@{ ViewData["Title"] = "Recomandări"; }
+<h1>Recomandări pentru cititorul @ViewData["UserId"]</h1>
+<form method="get" class="mb-3">
+    <label for="userId">ID cititor</label>
+    <input id="userId" name="userId" type="number" min="1" value="@ViewData["UserId"]" />
+    <button type="submit" class="btn btn-primary btn-sm">Arată</button>
+</form>
+@if (Model.Count == 0)
+{
+    <p>Momentan nu sunt recomandări.</p>
+}
+else
+{
+    <p>@(Model[0].Fallback ? "Cele mai bine evaluate cărți" : "Recomandări personalizate")</p>
+    <ol>
+        @foreach (var book in Model)
+        {
+            <li><a asp-controller="Books" asp-action="Details" asp-route-id="@book.BookId">@book.Title</a> <small>(@book.Score.ToString("0.00"))</small></li>
+        }
+    </ol>
+}

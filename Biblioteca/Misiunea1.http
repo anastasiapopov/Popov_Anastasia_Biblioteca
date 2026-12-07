@@ -74,3 +74,17 @@ POST {{host}}/api/v2/books/3/pitch
 
 ### Intrebare pentru model
 GET {{host}}/api/v2/ask?q=Ce%20carti%20de%20Liviu%20Rebreanu%20aveti%20in%20biblioteca?
+### Î5 · Recomandări personalizate, cititor 5
+GET {{host}}/api/v2/readers/5/recommendations
+
+### Î5 · Primele trei recomandări
+GET {{host}}/api/v2/readers/5/recommendations?top=3
+
+### Î5 · Cititor nou: R1, cele mai multe evaluări
+GET {{host}}/api/v2/readers/999/recommendations?top=3&rule=1
+
+### Î5 · Cititor nou: R2, cea mai mare medie
+GET {{host}}/api/v2/readers/999/recommendations?top=3&rule=2
+
+### Î5 · Cititor nou: R3, cea mai mare medie cu minimum 8 evaluări
+GET {{host}}/api/v2/readers/999/recommendations?top=3&rule=3

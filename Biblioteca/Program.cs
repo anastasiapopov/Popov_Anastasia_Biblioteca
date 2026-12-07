@@ -1,8 +1,11 @@
 ﻿using Biblioteca.Api;
 using Biblioteca.Data;
+using Biblioteca.Models;
+using Biblioteca.Services;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.ML;
 using OllamaSharp;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("LibraryContext") ?? throw new InvalidOperationException("Connection string 'LibraryContext' not found.");
@@ -13,11 +16,20 @@ builder.Services.AddDbContext<LibraryContext>(options => options.UseSqlServer(co
 builder.Services.AddControllersWithViews();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<RecommendationService>();
+builder.Services.AddScoped<RecommenderTrainer>();
+builder.Services.AddPredictionEnginePool<BookRating, BookRatingPrediction>()
+    .FromFile(RecommendationService.ModelName,
+        Path.Combine(builder.Environment.ContentRootPath, "MLModels", "BookRecommender.zip"), watchForChanges: true);
+builder.Services.AddPredictionEnginePool<BookText, GenrePrediction>()
+    .FromFile("GenreClassifier",
+        Path.Combine(builder.Environment.ContentRootPath, "MLModels", "GenreClassifier.zip"), watchForChanges: false);
 IChatClient chat = new OllamaApiClient(
     new Uri("http://localhost:11434"),
     "llama3.2");
 
 builder.Services.AddChatClient(chat);
+builder.Services.AddGrpc();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -56,7 +68,17 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapGrpcService<RecommenderGrpcService>();
+
 app.MapLibraryApi();
+app.MapGet("/api/v2/readers/{id:int}/recommendations",
+    async (int id, int? top, int? rule, RecommendationService service, CancellationToken ct) =>
+    {
+        if (id < 1 || rule is < 1 or > 3)
+            return Results.BadRequest("Folosește un ID pozitiv și o regulă între 1 și 3.");
+        var fallback = (FallbackRule)(rule ?? (int)FallbackRule.HighestAverageWithMinimum);
+        return Results.Ok(await service.RecommendAsync(id, top ?? 5, fallback, ct));
+    }).WithTags("Recomandări");
 app.MapPost("/api/v2/books/{id:int}/pitch",
     async (int id, LibraryContext db, IChatClient ai) =>
     {

@@ -2,6 +2,7 @@ using Biblioteca.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.ML;
 using Biblioteca.Models;
 
 namespace Biblioteca.Controllers;
@@ -9,6 +10,18 @@ namespace Biblioteca.Controllers;
 public class BooksController(LibraryContext context, ILogger<BooksController> logger, IWebHostEnvironment environment) : Controller
 {
     private readonly LibraryContext _context = context;
+
+    public record SuggestGenreRequest(string Description);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult SuggestGenre([FromBody] SuggestGenreRequest? request,
+        [FromServices] PredictionEnginePool<BookText, GenrePrediction> pool)
+    {
+        if (string.IsNullOrWhiteSpace(request?.Description) || request.Description.Length > 8000)
+            return BadRequest("Descrierea trebuie să aibă între 1 și 8.000 de caractere.");
+        var prediction = pool.Predict("GenreClassifier", new BookText { Description = request.Description });
+        return Json(new { genre = prediction.Genre, confidence = prediction.Score.Max() });
+    }
 
     // GET: BOOKS
     public async Task<IActionResult> Index(string? sortOrder, string? searchString, string? currentFilter,
