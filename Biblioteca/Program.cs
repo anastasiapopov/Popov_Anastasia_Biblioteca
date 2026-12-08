@@ -30,6 +30,9 @@ IChatClient chat = new OllamaApiClient(
 
 builder.Services.AddChatClient(chat);
 builder.Services.AddGrpc();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -69,6 +72,7 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.MapGrpcService<RecommenderGrpcService>();
+app.MapMcp("/mcp");
 
 app.MapLibraryApi();
 app.MapGet("/api/v2/readers/{id:int}/recommendations",
