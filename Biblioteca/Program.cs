@@ -1,6 +1,7 @@
 ﻿using Biblioteca.Api;
 using Biblioteca.Data;
 using Biblioteca.Models;
+using Biblioteca.Rag;
 using Biblioteca.Services;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -33,6 +34,10 @@ builder.Services.AddGrpc();
 builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
+builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
+    _ => new OllamaApiClient(new Uri("http://localhost:11434"),
+        builder.Configuration["Rag:EmbeddingModel"] ?? "embeddinggemma"));
+builder.Services.AddSingleton<DocumentIndex>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -112,4 +117,12 @@ app.MapPost("/api/v2/books/{id:int}/pitch",
 app.MapGet("/api/v2/ask", async (string q, IChatClient ai) =>
     (await ai.GetResponseAsync(q)).Text);
 app.MapControllers();
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
+    var index = app.Services.GetRequiredService<DocumentIndex>();
+    await index.BuildAsync(db, Path.Combine(app.Environment.ContentRootPath, "Docs", "regulament.md"),
+        app.Lifetime.ApplicationStopping);
+}
+
 app.Run();
