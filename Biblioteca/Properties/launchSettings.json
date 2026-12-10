@@ -39,6 +39,16 @@
         "Rag__ChunkMode": "propozitii"
       }
     },
+    "C3 - doua propozitii": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7251",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Rag__ChunkMode": "doua-propozitii"
+      }
+    },
     "I8 - nomic": {
       "commandName": "Project",
       "dotnetRunMessages": true,

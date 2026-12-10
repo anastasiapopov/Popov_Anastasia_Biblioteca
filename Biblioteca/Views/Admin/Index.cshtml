@@ -1,5 +1,22 @@
 @{ ViewData["Title"] = "Administrare"; }
 <h1>Administrare</h1>
+<h2>Indexul Regulamentului</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Strategia de chunking</th>
+            <th>Numărul de fragmente</th>
+            <th>Lungimea medie în caractere</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>@ViewData["ChunkMode"]</td>
+            <td>@ViewData["RegulationChunkCount"]</td>
+            <td>@string.Format("{0:F1}", ViewData["AverageChunkLength"])</td>
+        </tr>
+    </tbody>
+</table>
 @if (TempData["Msg"] is string message)
 {
     <p class="alert alert-info">@message</p>

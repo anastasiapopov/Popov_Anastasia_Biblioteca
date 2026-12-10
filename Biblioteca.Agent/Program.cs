@@ -120,7 +120,7 @@ async Task Evaluare()
     foreach (var it in items)
     {
         CallToolResult r = await mcp.CallToolAsync("search_documents",
-            new Dictionary<string, object?> { ["query"] = it.Question, ["source"] = it.Source, ["top"] = 5 });
+            new Dictionary<string, object?> { ["query"] = it.Question, ["source"] = it.Source, ["top"] =  5});
         if (r.IsError == true)
         {
             foreach (var block in r.Content.OfType<TextContentBlock>())

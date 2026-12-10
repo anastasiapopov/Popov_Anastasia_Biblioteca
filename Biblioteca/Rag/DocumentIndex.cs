@@ -25,13 +25,19 @@ public class DocumentIndex
     }
 
     public int Count { get; private set; }
-
+    public string ChunkMode => _chunkMode;
+    public int RegulationChunkCount { get; private set; }
+    public double AverageChunkLength { get; private set; }
     public async Task BuildAsync(LibraryContext db, string regulamentPath, CancellationToken ct = default)
     {
         await _collection.EnsureCollectionExistsAsync(ct);
 
         // 1 · regulamentul, împărțit în fragmente
         var parts = Chunker.Split(await File.ReadAllTextAsync(regulamentPath, ct), _chunkMode);
+        RegulationChunkCount = parts.Count;
+        AverageChunkLength = parts.Count == 0
+            ? 0
+            : parts.Average(part => part.Text.Length);
         for (int i = 0; i < parts.Count; i++)
         {
             await _collection.UpsertAsync(new DocumentChunk

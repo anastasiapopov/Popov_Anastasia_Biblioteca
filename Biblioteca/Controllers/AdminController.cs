@@ -1,16 +1,20 @@
 using Biblioteca.Data;
 using Biblioteca.Models;
+using Biblioteca.Rag;
 using Biblioteca.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Biblioteca.Controllers;
 
-public class AdminController(LibraryContext db, RecommenderTrainer trainer) : Controller
+public class AdminController(LibraryContext db, RecommenderTrainer trainer, DocumentIndex index) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         ViewData["Ratings"] = await db.Rating.CountAsync(ct);
+        ViewData["ChunkMode"] = index.ChunkMode;
+        ViewData["RegulationChunkCount"] = index.RegulationChunkCount;
+        ViewData["AverageChunkLength"] = index.AverageChunkLength;
         return View();
     }
 

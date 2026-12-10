@@ -40,7 +40,14 @@ public static class Chunker
                     .Split(". ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select((p, i) => ($"{s.Title} ({i + 1})", $"{s.Title}: {p.TrimEnd('.')}.")))
                 .ToList(),
-
+            "doua-propozitii" => sections
+                .SelectMany(s => s.Text
+                    .Split(". ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Chunk(2)
+                    .Select((grup, i) => (
+                        $"{s.Title} ({i + 1})",
+                        $"{s.Title}: {string.Join(" ", grup.Select(p => $"{p.TrimEnd('.')}."))}")))
+                .ToList(),
             _ => sections.Select(s => (s.Title, $"{s.Title}. {s.Text}")).ToList()
         };
     }

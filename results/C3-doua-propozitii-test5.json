@@ -1,0 +1,41 @@
+{
+  "configuration": "C3-doua-propozitii-test5",
+  "timestampUtc": "2026-12-10T11:07:45.4236057Z",
+  "commit": "8302371",
+  "questions": 5,
+  "recallAt1": 0.8,
+  "recallAt3": 1,
+  "recallAt5": 1,
+  "rows": [
+    {
+      "Question": "Pot \u00EEmprumuta c\u0103r\u021Bi dac\u0103 am terminat facultatea anul trecut?",
+      "Expected": "1. Cine poate \u00EEmprumuta",
+      "Place": 1,
+      "FirstScore": 0.591
+    },
+    {
+      "Question": "Un prieten de la alt\u0103 universitate poate lua o carte acas\u0103?",
+      "Expected": "1. Cine poate \u00EEmprumuta",
+      "Place": 1,
+      "FirstScore": 0.609
+    },
+    {
+      "Question": "C\u00E2t cost\u0103 un permis nou dac\u0103 l-am pierdut pe cel vechi?",
+      "Expected": "2. Permisul de bibliotec\u0103",
+      "Place": 1,
+      "FirstScore": 0.625
+    },
+    {
+      "Question": "Pot s\u0103-i dau colegului permisul meu ca s\u0103-mi ia o carte?",
+      "Expected": "2. Permisul de bibliotec\u0103",
+      "Place": 2,
+      "FirstScore": 0.588
+    },
+    {
+      "Question": "Ce document \u00EEmi trebuie ca s\u0103 primesc permisul?",
+      "Expected": "2. Permisul de bibliotec\u0103",
+      "Place": 1,
+      "FirstScore": 0.517
+    }
+  ]
+}
